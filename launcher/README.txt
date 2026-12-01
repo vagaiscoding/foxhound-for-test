@@ -71,6 +71,7 @@ VRAM limit       The most video memory the layer plans with. Auto = what
                  Windows reports for your card.
 Texture loading  All detail loaded (12 GB or more) / detail on demand.
 Frame rate       The title's own 30 fps / a 60 fps target (experimental).
+FPS overlay      On/Off. Shows measured fps in the game image, including fullscreen.
 Process priority Normal / above normal / high.
 Further switches One NAME=value a line; see the repository's README.
 
@@ -83,3 +84,4 @@ Saves      %LOCALAPPDATA%\victory\data
 Controls   %LOCALAPPDATA%\foxhound\controls.txt
 
 Known problems are listed in the release notes and the repository's README.
+
