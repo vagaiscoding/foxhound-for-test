@@ -4660,6 +4660,7 @@ mod card_steps;
 pub(crate) mod indirects;
 #[cfg(feature = "diagnostics")]
 mod panel;
+mod fps;
 mod place;
 mod send;
 pub(crate) use send::{goes_as_words, words_under};
@@ -10820,6 +10821,7 @@ struct Presenter {
     ahead: Vec<(HostList, u64)>,
     hwnd: HWND,
     meter: Meter,
+    fps: fps::Overlay,
     composer: Option<crate::compose::Composer>,
     /// The swap chain lets a frame be shown at once ([`tearing`]): its flags, kept for
     /// resizes; and whether presents still ask for it (a refused one turns it off).
@@ -10896,6 +10898,9 @@ struct Meter {
     caption: Option<Vec<u16>>,
 }
 
+/// The latest measured FPS, refreshed by [`Meter::frame`] once a second.
+static FPS_TENTHS: AtomicU32 = AtomicU32::new(0);
+
 impl Meter {
     fn new() -> Self {
         let now = std::time::Instant::now();
@@ -10940,6 +10945,7 @@ impl Meter {
         let drawn = crate::draw::drawn();
         let frames = f64::from(self.frames);
         let fps = frames / elapsed.as_secs_f64();
+        FPS_TENTHS.store((fps * 10.0).round().clamp(0.0, f64::from(u32::MAX)) as u32, Ordering::Relaxed);
         let ms = elapsed.as_secs_f64() * 1000.0 / frames;
         let draws = (drawn - self.drawn) as f64 / frames;
         (self.since, self.frames, self.drawn) = (std::time::Instant::now(), 0, drawn);
@@ -11627,6 +11633,7 @@ impl Host {
             };
             #[cfg(feature = "diagnostics")]
             p.panel.draw(self, copy, &back, (width, height), format);
+            p.fps.draw(self, copy, &back, (width, height), format, FPS_TENTHS.load(Ordering::Relaxed));
             #[cfg(not(feature = "diagnostics"))]
             let _ = frame;
             if composed {
@@ -11806,6 +11813,7 @@ impl Host {
                 ahead: Vec::new(),
                 hwnd,
                 meter: Meter::new(),
+                fps: fps::Overlay::new(),
                 composer: None,
                 tearing,
                 presents_tearing: tearing,
@@ -13411,4 +13419,5 @@ mod batch {   // Batch::texture_due lives here; `mod tests` is already taken at 
         assert_eq!(ram_idle_ms(None), 10_000);
     }
 }
+
 
