@@ -487,6 +487,10 @@ namespace Foxhound
                     new string[] { "title", "40", "60" },
                     new string[] { "30 fps (the title's own)", "40 fps (experimental)", "60 fps (up to 60; uneven in busy scenes)" },
                     "The rate the title is told to run at (its own setting is 30; its frame time, its limiter and its simulation step follow, so the game is not faster, only smoother). The layer needs about 26 ms a frame in gameplay on the tested PC, so 40 is near what it reaches and 60 is not reached yet; frames then come as fast as they are made. Frame Generation doubles what is shown. Experimental: with 60 fps and DLSS two runs stopped where the world first loads (\"Failed to allocate upload buffer\", issue #9); at 30 fps one PC did too, with its memory for programs (RAM and page file) nearly used up."),
+                new Opt("fps_overlay", "FPS overlay", false, "on",
+                    new string[] { "on", "off" },
+                    new string[] { "On (top right in the game)", "Off" },
+                    "Shows the measured rendered frame rate in the game image, including in fullscreen. It updates once a second; it does not change performance."),
                 new Opt("profile", "Profile", false, "1",
                     new string[] { "1", "2", "3", "4" },
                     new string[] { "Profile 1 (the saves so far)", "Profile 2", "Profile 3", "Profile 4" },
@@ -630,6 +634,7 @@ namespace Foxhound
             string fps = s.Get("fps", "title");
             if (fps == "40") env["VICTORY_FRAME_INTERVAL_MS"] = "25";
             else if (fps == "60") env["VICTORY_FRAME_INTERVAL_MS"] = "16.667";
+            if (s.Get("fps_overlay", "on") == "off") env["VICTORY_FPS_LINE"] = "0";
             // Profiles 2-4: saves and settings in a data folder of their own (issue #11).
             string profile = s.Get("profile", "1");
             if (profile == "2" || profile == "3" || profile == "4")
@@ -2108,3 +2113,4 @@ namespace Foxhound
         }
     }
 }
+
